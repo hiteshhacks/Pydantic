@@ -1,0 +1,160 @@
+📘 DAY 2 – Nested Models in Pydantic  
+
+
+1️⃣ What are Nested Models in Pydantic?
+A nested model means:
+One Pydantic model is used as a field inside another model.
+Instead of writing complex dictionaries, we compose models.
+
+Examples
+class Address(BaseModel):
+    street: str
+    city: str
+    postal_code: str
+
+class User(BaseModel):
+    id: int
+    name: str
+    address: Address
+
+🔹 Explanation
+User refers to Address
+address: Address is type annotation, not a field definition
+Pydantic automatically:
+validates nested data
+converts dict → Address object
+raises error if structure is wrong
+
+
+2️⃣ Field Annotation vs Reference
+
+❌ Wrong understanding:
+User stores Address as raw data
+
+✅ Correct understanding:
+User holds a reference to the Address model
+address: Address
+
+This means:
+address must be an instance (or dict convertible to) Address
+Strong typing & validation is enforced
+
+
+3️⃣ Self-Referencing / Recursive Models
+A recursive model is a model that refers to itself.
+Example: Tree / Comment structure
+from typing import Optional, List
+from pydantic import BaseModel
+
+class Comment(BaseModel):
+    text: str
+    replies: Optional[List["Comment"]] = None
+Comment.model_rebuild()
+
+🔹 Why model_rebuild()?
+Forward references ("Comment") are strings
+Pydantic must resolve them after class definition
+
+⚠️ Warning (Important)
+Recursive models can be memory-exhaustive
+Deep recursion may cause:
+stack overflow
+performance degradation
+✅ Best Practice
+Limit recursion depth
+Use Union or IDs instead of full recursion when possible
+
+4️⃣ Advanced Nested Models
+Optional Nested Model
+class User(BaseModel):
+    id: int
+    name: str
+    address: Optional[Address] = None
+✔ Address may or may not be present
+✔ Useful in partial updates (PATCH APIs)
+
+5️⃣ Mixed Data Types (Union Models)
+Used when a field can accept multiple model types.
+Example: Content blocks
+
+from typing import Union, List
+
+class Text(BaseModel):
+    type: str = "text"
+    content: str
+class Image(BaseModel):
+    type: str = "image"
+    url: str
+
+class Article(BaseModel):
+    title: str
+    section: List[Union[Text, Image]]
+    
+🔹 Explanation
+section can contain:
+Text blocks
+Image blocks
+Pydantic decides model based on structure
+Very useful in:
+CMS systems
+News apps
+Blog editors
+
+
+6️⃣ Deeply Nested Structures
+
+Example:6-
+
+User
+ └── Profile
+      └── Address
+           └── GeoLocation
+
+
+Pros
+
+High data integrity
+Clear schema
+Auto validation
+
+Cons
+
+Slower validation
+Higher memory usage
+Harder debugging
+
+✅ Recommendation
+
+Avoid unnecessary deep nesting
+Flatten data when possible
+
+
+7️⃣ Recursive vs Union (Important Comparison)
+Feature	Recursive Model	Union Model
+Structure	Same model repeated	Multiple different models
+Memory	High	Controlled
+Use case	Trees, comments	Mixed content
+Risk	Stack overflow	Safer
+
+8️⃣ Pydantic Serialization
+model_dump()
+user.model_dump()
+
+✔ Converts model → Python dict
+✔ Used internally & for DB insertion
+
+model_dump_json()
+user.model_dump_json()
+
+✔ Converts model → JSON string
+✔ Used for APIs & responses
+
+ 
+9️⃣ Why Pydantic Nested Models are Powerful
+Automatic deep validation
+Type-safe API contracts
+Cleaner code
+Perfect for FastAPI
+Prevents invalid data at runtime
+
+ 

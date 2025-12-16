@@ -1,0 +1,134 @@
+PYDANTIC – day 1
+1️⃣ What is Pydantic?
+Pydantic is a data validation and settings management library in Python that uses type annotations to validate and parse data.
+Why Pydantic is important in Agentic AI?
+Validates LLM inputs & outputs
+Ensures structured tool calls
+Prevents runtime errors in agent pipelines
+Used heavily in FastAPI, LangChain, CrewAI, AutoGen   
+
+
+2️⃣ BaseModel
+BaseModel is the core class of Pydantic.
+All Pydantic models inherit from BaseModel
+Automatically validates input data
+Converts compatible types
+from pydantic import BaseModel
+Key features:
+Input validation
+Type coercion
+Serialization (dict(), json())
+
+
+3️⃣ Type Annotations (MANDATORY)
+Pydantic depends completely on type annotations.
+❌ No annotation → ❌ No validation
+✅ Correct annotation → ✅ Proper validation
+name: str
+age: int
+Always use type annotations — never skip them
+
+
+4️⃣ Unpacked Dictionary (**data)
+You can pass a dictionary to a Pydantic model using unpacking.
+data = {"name": "Hitesh", "age": "21"}
+User(**data)
+✔ Pydantic converts "21" → 21 automatically
+
+
+5️⃣ Automatic Type Conversion
+Pydantic tries to convert types whenever possible.
+Examples:
+"123" → 123 (str → int)
+"true" → True
+123 → "123" (if field expects str)
+⚠️ If conversion is impossible → ValidationError
+
+
+6️⃣ Default Values
+Optional fields should have default values
+Required fields must not
+city: str = "Nagpur"
+
+
+7️⃣ Typing Module (VERY IMPORTANT)
+Used for complex data structures.
+Common Types:
+Python Concept	Typing
+list of strings	List[str]
+dict int → str	Dict[int, str]
+optional value	Optional[int]
+fixed choices	Literal["A", "B"]
+from typing import List, Dict, Optional
+
+
+8️⃣ Field()
+Field() is used to add constraints and metadata.
+from pydantic import Field
+Common Parameters:
+Parameter	Meaning
+...	Required field
+ge	Greater than or equal
+le	Less than or equal
+min_length	Minimum string length
+max_length	Maximum string length
+default	Default value
+Example:
+age: int = Field(..., ge=18)
+
+
+9️⃣ Required Fields (...)
+... explicitly marks a field as required.
+email: str = Field(...)
+If missing → ❌ ValidationError
+
+
+🔟 cls Keyword
+cls refers to the class itself, not an instance.
+Used mainly in:
+Class methods
+Model validators
+@classmethod
+def method(cls):
+    pass
+
+
+1️⃣1️⃣ Model Validators
+Used to validate entire model, not just one field.
+Important Points:
+Defined using @model_validator
+Requires mode parameter:
+"before" → runs before validation
+"after" → runs after validation
+Example use cases:
+Cross-field validation
+Conditional checks
+Agent input consistency
+
+
+1️⃣2️⃣ Computed Properties
+Computed fields are derived fields.
+Key Points:
+Not passed during input
+Automatically calculated
+Included during serialization (dict(), json())
+Used heavily in:
+Agent reasoning summaries
+Tool output formatting
+
+1️⃣3️⃣ Serialization
+Pydantic models can be converted into:
+Python dictionary
+JSON
+Computed properties ARE included in serialization.
+
+
+1️⃣4️⃣ Pydantic for Settings Management
+Pydantic is also used to:
+Load environment variables
+Manage config securely
+Avoid hardcoding secrets
+Very useful in:
+API keys
+LLM configuration
+Agent parameters
